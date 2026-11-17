@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace GalacticShrine\Ender\Runtime;
 
 use GalacticShrine\Ender\DependencyInjection\Container;
-use GalacticShrine\Ender\Dotenv\Dotenv;
+use GalacticShrine\Ender\DotEnv\DotEnv;
 
 /** Entry-point agnostic application lifecycle (HTTP, console, worker). */
 final class Runtime
@@ -31,10 +31,10 @@ final class Runtime
     public function OnTerminate(\Closure $Callback): void { $this->TerminationCallbacks[] = $Callback; }
 
     /** @return array<string,string> */
-    public function Boot(bool $LoadDotenv = true): array
+    public function Boot(bool $LoadDotEnv = true): array
     {
         if ($this->Booted) { return []; }
-        $Loaded = $LoadDotenv ? (new Dotenv())->BootEnv($this->ProjectDirectory) : [];
+        $Loaded = $LoadDotEnv ? (new DotEnv())->BootEnv($this->ProjectDirectory) : [];
         $this->Services->Set(self::class, $this);
         $this->Services->Set(Container::class, $this->Services);
         $this->Booted = true;
@@ -48,9 +48,9 @@ final class Runtime
     }
 
     /** Run a console/HTTP/worker callback and always release lifecycle resources. */
-    public function Execute(\Closure $Callback, bool $LoadDotenv = true): mixed
+    public function Execute(\Closure $Callback, bool $LoadDotEnv = true): mixed
     {
-        $this->Boot($LoadDotenv);
+        $this->Boot($LoadDotEnv);
         try { return $Callback($this); }
         finally { $this->Terminate(); }
     }
