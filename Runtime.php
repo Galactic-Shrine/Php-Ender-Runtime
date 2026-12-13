@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace GalacticShrine\Ender\Runtime;
 
+use GalacticShrine\Translation\Contracts\ExceptionMessages;
 use GalacticShrine\Ender\DependencyInjection\Container;
 use GalacticShrine\Ender\DotEnv\DotEnv;
 
@@ -24,7 +25,12 @@ final class Runtime
 
     public function OnBoot(\Closure $Callback): void
     {
-        if ($this->Booted) { throw new \LogicException('Runtime has already booted.'); }
+        if ($this->Booted) {
+            throw ExceptionMessages::Attach(
+                new \LogicException('Runtime has already booted.'),
+                'ender.runtime.already_started',
+            );
+        }
         $this->BootCallbacks[] = $Callback;
     }
 
